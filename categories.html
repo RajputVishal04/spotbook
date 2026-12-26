@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Category - SpotBook</title>
+    <!-- Tailwind CSS v3.4.15 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-full flex flex-col font-sans antialiased">
+    <!-- Glassmorphic Header -->
+    <header class="w-full sticky top-0 bg-white/85 backdrop-blur-md border-b border-slate-200/80 py-4 px-6 md:px-12 flex justify-between items-center z-50 shadow-sm">
+        <div class="flex items-center space-x-3">
+            <a href="categories.html" class="flex items-center space-x-3">
+                <img src="images/spotbook_logo.png" alt="SpotBook Logo" class="h-9 w-auto object-contain transition-transform duration-300 hover:scale-105">
+                <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent">SpotBook</span>
+            </a>
+        </div>
+        <nav class="flex items-center space-x-4">
+            <a href="my_bookings.html" class="text-sm font-semibold text-slate-600 hover:text-violet-600 px-3 py-2 rounded-xl hover:bg-slate-100 transition-all duration-200">
+                <i class="fa-solid fa-calendar-days mr-1.5"></i>My Bookings
+            </a>
+            <a href="backend/logout.php" class="text-sm font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-xl transition-all duration-200">
+                <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Logout
+            </a>
+        </nav>
+    </header>
+
+    <!-- Content -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-6 py-12">
+        <div class="text-center mb-12">
+            <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-slate-900 mb-3">Select a Service Category</h1>
+            <p class="text-slate-500 font-medium">What type of booking are you looking to schedule today?</p>
+        </div>
+
+        <div id="categories-container" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <!-- Loading state -->
+            <div class="col-span-full text-center py-12 text-slate-400">
+                <i class="fa-solid fa-spinner fa-spin text-3xl mb-3 text-violet-500"></i>
+                <p>Loading categories...</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Helper to get category icons
+            function getIconForCategory(name) {
+                const n = name.toLowerCase();
+                if (n.includes('barber') || n.includes('hair') || n.includes('salon')) return 'fa-solid fa-scissors';
+                if (n.includes('beauty') || n.includes('spa') || n.includes('wellness')) return 'fa-solid fa-spa';
+                if (n.includes('medical') || n.includes('clinic') || n.includes('doctor')) return 'fa-solid fa-user-doctor';
+                if (n.includes('auto') || n.includes('car') || n.includes('repair')) return 'fa-solid fa-car';
+                if (n.includes('consult') || n.includes('profession') || n.includes('office')) return 'fa-solid fa-briefcase';
+                if (n.includes('fit') || n.includes('train') || n.includes('gym')) return 'fa-solid fa-dumbbell';
+                return 'fa-solid fa-calendar-check'; // Fallback
+            }
+
+            // Check login status and fetch categories
+            checkLoginStatus().then(data => {
+                if (!data.isLoggedIn) {
+                    window.location.href = 'login.html?role=customer'; 
+                    return;
+                }
+                if (data.userRole !== 'customer') {
+                    window.location.href = 'shop_dashboard.html';
+                    return;
+                }
+
+                fetch('backend/get_categories.php')
+                    .then(response => response.json())
+                    .then(data => {
+                        const container = document.getElementById('categories-container');
+                        container.innerHTML = ''; // Clear loading
+                        
+                        if (data.status === 'success' && data.categories.length > 0) {
+                            data.categories.forEach(category => {
+                                const card = document.createElement('a');
+                                card.href = `shops.html?category_id=${category.id}&category_name=${encodeURIComponent(category.name)}`;
+                                card.className = "group bg-white border border-slate-200/80 hover:border-violet-400 rounded-2xl p-6 text-center shadow-sm hover:shadow-md hover:bg-violet-50/10 transition-all duration-300 transform hover:scale-[1.01] flex flex-col justify-center items-center min-h-[150px] text-slate-800 hover:text-violet-600 no-underline cursor-pointer";
+                                
+                                const iconClass = getIconForCategory(category.name);
+                                card.innerHTML = `
+                                    <div class="h-12 w-12 rounded-2xl bg-violet-50 group-hover:bg-violet-100 flex items-center justify-center mb-4 transition-colors duration-300">
+                                        <i class="${iconClass} text-xl text-violet-600"></i>
+                                    </div>
+                                    <h3 class="font-semibold text-base leading-tight">${escapeHtml(category.name)}</h3>
+                                `;
+                                container.appendChild(card);
+                            });
+                        } else {
+                            container.innerHTML = '<div class="col-span-full text-center py-12 text-slate-400">No categories available at the moment.</div>';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching categories:', error);
+                        const container = document.getElementById('categories-container');
+                        container.innerHTML = '<div class="col-span-full text-center py-12 text-rose-500">Could not load categories. Please try again.</div>';
+                    });
+            });
+        });
+    </script>
+</body>
+</html>

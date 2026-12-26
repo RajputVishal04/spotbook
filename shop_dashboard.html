@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SpotBook</title>
+    <!-- Tailwind CSS v3.4.15 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-full flex flex-col md:flex-row font-sans antialiased">
+    <!-- Left Sidebar -->
+    <aside class="w-full md:w-64 bg-slate-900 text-slate-400 flex flex-col justify-between flex-shrink-0 z-30">
+        <div>
+            <!-- Sidebar Header / Logo -->
+            <div class="px-6 py-5 border-b border-slate-800 flex items-center space-x-3">
+                <img src="images/spotbook_logo.png" alt="SpotBook Logo" class="h-9 w-auto object-contain">
+                <span class="text-xl font-bold tracking-tight text-white">SpotBook</span>
+            </div>
+
+            <!-- Sidebar Navigation Links -->
+            <nav class="px-4 py-6 space-y-1.5">
+                <a href="shop_dashboard.html" class="flex items-center space-x-3 text-white bg-slate-800 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i class="fa-solid fa-chart-line text-lg text-violet-400"></i>
+                    <span class="font-medium text-sm">Dashboard</span>
+                </a>
+                <a href="shop_bookings.html" class="flex items-center space-x-3 hover:text-white hover:bg-slate-800/60 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i class="fa-solid fa-calendar-check text-lg"></i>
+                    <span class="font-medium text-sm">Today's Queue</span>
+                </a>
+                <a href="shop_services.html" class="flex items-center space-x-3 hover:text-white hover:bg-slate-800/60 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i class="fa-solid fa-scissors text-lg"></i>
+                    <span class="font-medium text-sm">Manage Services</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Sidebar Footer / Logout -->
+        <div class="px-4 py-6 border-t border-slate-800">
+            <a href="backend/logout.php" class="flex items-center space-x-3 hover:text-white hover:bg-rose-950/20 px-4 py-3 rounded-xl transition-all duration-200 text-rose-400 font-medium text-sm">
+                <i class="fa-solid fa-right-from-bracket text-lg"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Right Content Frame -->
+    <main class="flex-grow p-6 md:p-12 overflow-y-auto">
+        <!-- Top Nav Info Bar -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between mb-8 pb-5 border-b border-slate-200/80">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Dashboard Overview</h1>
+                <p class="text-sm text-slate-500 font-medium">Manage your shop operations and services</p>
+            </div>
+            <div class="mt-4 sm:mt-0 flex items-center space-x-2 text-xs bg-violet-50 text-violet-700 font-semibold px-3 py-1.5 rounded-full border border-violet-100/50">
+                <i class="fa-solid fa-user-tie"></i>
+                <span>Shopkeeper Account</span>
+            </div>
+        </header>
+
+        <!-- Dynamic Main Content Grid -->
+        <div id="dashboard-content" class="space-y-6">
+            <!-- Loading State -->
+            <div class="bg-white border border-slate-200/80 p-8 rounded-3xl shadow-sm text-center py-12 text-slate-400">
+                <i class="fa-solid fa-spinner fa-spin text-3xl mb-3 text-violet-500"></i>
+                <p>Checking shop status...</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Validate login status and route if needed
+            checkLoginStatus().then(loginData => {
+                if (!loginData.isLoggedIn || loginData.userRole !== 'shopkeeper') {
+                    window.location.href = 'login.html?role=shopkeeper';
+                    return;
+                }
+
+                // Check if shop is registered via the backend endpoint
+                fetch('backend/check_shop.php')
+                    .then(response => response.json())
+                    .then(data => {
+                        const content = document.getElementById('dashboard-content');
+                        
+                        if (data.status === 'registered') {
+                            // Shop is REGISTERED: Show management stats and link layouts
+                            content.innerHTML = `
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div class="bg-white border border-slate-200/80 p-8 rounded-3xl shadow-sm transition-all duration-300 transform hover:scale-[1.01]">
+                                        <div class="h-12 w-12 rounded-2xl bg-violet-50 flex items-center justify-center mb-6">
+                                            <i class="fa-solid fa-calendar-check text-xl text-violet-600"></i>
+                                        </div>
+                                        <h2 class="text-xl font-bold text-slate-900 mb-2">View Today's Queue</h2>
+                                        <p class="text-sm text-slate-500 mb-6 leading-relaxed">Check your customer queues, upcoming appointments, and booking times scheduled for today.</p>
+                                        <a href="shop_bookings.html" class="inline-flex items-center justify-center py-2.5 px-5 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-600 hover:to-indigo-700 text-white font-semibold text-sm shadow-md transition-all duration-200">
+                                            <span>Open Today's Queue</span>
+                                            <i class="fa-solid fa-arrow-right ml-2 text-xs"></i>
+                                        </a>
+                                    </div>
+
+                                    <div class="bg-white border border-slate-200/80 p-8 rounded-3xl shadow-sm transition-all duration-300 transform hover:scale-[1.01]">
+                                        <div class="h-12 w-12 rounded-2xl bg-indigo-50 flex items-center justify-center mb-6">
+                                            <i class="fa-solid fa-scissors text-xl text-indigo-600"></i>
+                                        </div>
+                                        <h2 class="text-xl font-bold text-slate-900 mb-2">Manage Services</h2>
+                                        <p class="text-sm text-slate-500 mb-6 leading-relaxed">Add new services, configure slot durations, update listings, or delete services offered by your shop.</p>
+                                        <a href="shop_services.html" class="inline-flex items-center justify-center py-2.5 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-md transition-all duration-200">
+                                            <span>Manage My Services</span>
+                                            <i class="fa-solid fa-arrow-right ml-2 text-xs"></i>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white border border-slate-200/80 p-8 rounded-3xl shadow-sm mt-6">
+                                    <div class="flex items-center space-x-3 text-slate-900">
+                                        <i class="fa-solid fa-store text-xl text-violet-500"></i>
+                                        <h3 class="text-lg font-bold">Shop Profile Status</h3>
+                                    </div>
+                                    <hr class="my-4 border-slate-100">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                                        <div>
+                                            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Registered Shop Name</span>
+                                            <span class="font-bold text-slate-800 text-base">${escapeHtml(data.shop_name)}</span>
+                                        </div>
+                                        <div>
+                                            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Status Badge</span>
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100/50 mt-1">
+                                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>Active & Listed
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        } else if (data.status === 'unregistered') {
+                            // Shop is NOT registered: Prompt registration
+                            content.innerHTML = `
+                                <div class="bg-white border border-slate-200/80 p-8 rounded-3xl shadow-sm text-center max-w-lg mx-auto py-12">
+                                    <div class="h-16 w-16 rounded-3xl bg-violet-50 flex items-center justify-center mx-auto mb-6">
+                                        <i class="fa-solid fa-store text-2xl text-violet-600"></i>
+                                    </div>
+                                    <h2 class="text-2xl font-bold text-slate-900 mb-2">Register Your Shop Details</h2>
+                                    <p class="text-slate-500 mb-8 max-w-sm mx-auto">Welcome to SpotBook! To begin offering services and booking slots, please configure your shop details first.</p>
+                                    <a href="upload_shop.html" class="inline-flex items-center justify-center py-3.5 px-6 rounded-2xl bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-600 hover:to-indigo-700 text-white font-semibold text-sm shadow-md transition-all duration-200">
+                                        <i class="fa-solid fa-circle-plus mr-2"></i>
+                                        <span>Register My Shop</span>
+                                    </a>
+                                </div>
+                            `;
+                        } else {
+                            // Error State
+                            content.innerHTML = `
+                                <div class="bg-white border border-slate-200/80 p-8 rounded-3xl shadow-sm text-center py-8 text-rose-500 max-w-md mx-auto">
+                                    <i class="fa-solid fa-circle-exclamation text-3xl mb-2"></i>
+                                    <p>${escapeHtml(data.message || 'Could not verify shop status. Please contact support.')}</p>
+                                </div>`;
+                        }
+                    })
+                    .catch(error => {
+                        document.getElementById('dashboard-content').innerHTML = `
+                            <div class="bg-white border border-slate-200/80 p-8 rounded-3xl shadow-sm text-center py-8 text-rose-500 max-w-md mx-auto">
+                                <i class="fa-solid fa-triangle-exclamation text-3xl mb-2"></i>
+                                <p>Failed to connect to the backend server. Please check console logs.</p>
+                            </div>`;
+                        console.error("Dashboard content loading failed:", error);
+                    });
+            });
+        });
+    </script>
+</body>
+</html>

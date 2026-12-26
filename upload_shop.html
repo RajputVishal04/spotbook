@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Shop - SpotBook</title>
+    <!-- Tailwind CSS v3.4.15 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-full flex flex-col md:flex-row font-sans antialiased">
+    <!-- Left Sidebar -->
+    <aside class="w-full md:w-64 bg-slate-900 text-slate-400 flex flex-col justify-between flex-shrink-0 z-30">
+        <div>
+            <!-- Sidebar Header / Logo -->
+            <div class="px-6 py-5 border-b border-slate-800 flex items-center space-x-3">
+                <img src="images/spotbook_logo.png" alt="SpotBook Logo" class="h-9 w-auto object-contain">
+                <span class="text-xl font-bold tracking-tight text-white">SpotBook</span>
+            </div>
+
+            <!-- Sidebar Navigation Links -->
+            <nav class="px-4 py-6 space-y-1.5">
+                <a href="shop_dashboard.html" class="flex items-center space-x-3 text-white bg-slate-800 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i class="fa-solid fa-chart-line text-lg text-violet-400"></i>
+                    <span class="font-medium text-sm">Dashboard</span>
+                </a>
+                <a href="shop_bookings.html" class="flex items-center space-x-3 hover:text-white hover:bg-slate-800/60 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i class="fa-solid fa-calendar-check text-lg"></i>
+                    <span class="font-medium text-sm">Today's Queue</span>
+                </a>
+                <a href="shop_services.html" class="flex items-center space-x-3 hover:text-white hover:bg-slate-800/60 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i class="fa-solid fa-scissors text-lg"></i>
+                    <span class="font-medium text-sm">Manage Services</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Sidebar Footer / Logout -->
+        <div class="px-4 py-6 border-t border-slate-800">
+            <a href="backend/logout.php" class="flex items-center space-x-3 hover:text-white hover:bg-rose-950/20 px-4 py-3 rounded-xl transition-all duration-200 text-rose-400 font-medium text-sm">
+                <i class="fa-solid fa-right-from-bracket text-lg"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Right Content Frame -->
+    <main class="flex-grow p-6 md:p-12 overflow-y-auto">
+        <!-- Top Nav Info Bar -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between mb-8 pb-5 border-b border-slate-200/80">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Shop Registration</h1>
+                <p class="text-sm text-slate-500 font-medium">Link your business profile and set up default services</p>
+            </div>
+            <div class="mt-4 sm:mt-0 flex items-center space-x-2 text-xs bg-violet-50 text-violet-700 font-semibold px-3 py-1.5 rounded-full border border-violet-100/50">
+                <i class="fa-solid fa-store"></i>
+                <span>New Merchant Profile</span>
+            </div>
+        </header>
+
+        <!-- Main Registration Form Container -->
+        <div class="max-w-xl bg-white border border-slate-200/80 p-8 rounded-3xl shadow-sm">
+            <h2 class="text-lg font-bold text-slate-900 mb-2">Register Your Shop Details</h2>
+            <p class="text-sm text-slate-500 mb-6 leading-relaxed">Select your shop type and fill address coordinates to begin listing your services on SpotBook.</p>
+            
+            <form id="uploadShopForm" class="space-y-5">
+                <!-- Shop Name -->
+                <div>
+                    <label for="shop_name" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Shop Name</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                            <i class="fa-solid fa-store"></i>
+                        </span>
+                        <input type="text" id="shop_name" name="shop_name" required 
+                            class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-500/10 rounded-2xl text-slate-800 placeholder-slate-400 text-sm transition-all duration-200"
+                            placeholder="Enter business name">
+                    </div>
+                </div>
+
+                <!-- Full Address -->
+                <div>
+                    <label for="address" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Full Address</label>
+                    <div class="relative">
+                        <span class="absolute top-3.5 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </span>
+                        <textarea id="address" name="address" required rows="3"
+                            class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-500/10 rounded-2xl text-slate-800 placeholder-slate-400 text-sm transition-all duration-200"
+                            placeholder="Enter shop street address"></textarea>
+                    </div>
+                </div>
+
+                <!-- Shop Category Select -->
+                <div>
+                    <label for="category_id" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Shop Category</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                            <i class="fa-solid fa-tags"></i>
+                        </span>
+                        <select id="category_id" name="category_id" required 
+                            class="w-full pl-11 pr-10 py-3 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-500/10 rounded-2xl text-slate-800 text-sm transition-all duration-200 appearance-none cursor-pointer">
+                            <option value="">-- Select Category --</option>
+                        </select>
+                        <span class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 pointer-events-none">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" 
+                    class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-600 hover:to-indigo-700 text-white font-semibold shadow-lg shadow-indigo-500/25 transition-all duration-300 transform hover:scale-[1.01] flex items-center justify-center space-x-2 mt-4">
+                    <span>Complete Shop Registration</span>
+                    <i class="fa-solid fa-circle-check text-sm"></i>
+                </button>
+            </form>
+            
+            <div id="message" class="mt-4 text-center text-sm font-semibold rounded-2xl p-3 hidden transition-all duration-300"></div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const categorySelect = document.getElementById('category_id');
+            const messageDiv = document.getElementById('message'); 
+
+            // Validate login status
+            checkLoginStatus().then(loginData => {
+                if (!loginData.isLoggedIn || loginData.userRole !== 'shopkeeper') {
+                    window.location.href = 'login.html?role=shopkeeper';
+                    return;
+                }
+
+                // Fetch categories and populate the dropdown
+                fetch('backend/get_categories.php')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success' && data.categories.length > 0) {
+                            data.categories.forEach(category => {
+                                const option = document.createElement('option');
+                                option.value = category.id;
+                                option.textContent = category.name;
+                                categorySelect.appendChild(option);
+                            });
+                        }
+                    })
+                    .catch(error => console.error('Error fetching categories:', error));
+            });
+
+            // Form Submission Logic
+            document.getElementById('uploadShopForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                
+                const selectedCategoryId = categorySelect.value; 
+                
+                // VALIDATION: Check if a valid category was selected
+                if (!selectedCategoryId) {
+                    alert('Please select a valid shop category.');
+                    return;
+                }
+                
+                formData.set('category_id', selectedCategoryId);
+
+                messageDiv.classList.remove('hidden');
+                messageDiv.className = "mt-4 text-center text-sm font-semibold rounded-2xl p-3 bg-slate-100 text-slate-600 border border-slate-200";
+                messageDiv.textContent = "Submitting shop details...";
+
+                fetch('backend/upload_shop.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        messageDiv.className = "mt-4 text-center text-sm font-semibold rounded-2xl p-3 bg-emerald-50 text-emerald-700 border border-emerald-200";
+                        messageDiv.textContent = data.message;
+                        setTimeout(() => { 
+                            window.location.href = 'shop_services.html'; 
+                        }, 1200); 
+                    } else {
+                        messageDiv.className = "mt-4 text-center text-sm font-semibold rounded-2xl p-3 bg-rose-50 text-rose-700 border border-rose-200";
+                        messageDiv.textContent = data.message;
+                    }
+                })
+                .catch(error => {
+                    messageDiv.className = "mt-4 text-center text-sm font-semibold rounded-2xl p-3 bg-rose-50 text-rose-700 border border-rose-200";
+                    messageDiv.textContent = 'An unexpected error occurred during submission.';
+                    console.error(error);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

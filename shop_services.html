@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Services - SpotBook</title>
+    <!-- Tailwind CSS v3.4.15 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-full flex flex-col md:flex-row font-sans antialiased">
+    <!-- Left Sidebar -->
+    <aside class="w-full md:w-64 bg-slate-900 text-slate-400 flex flex-col justify-between flex-shrink-0 z-30">
+        <div>
+            <!-- Sidebar Header / Logo -->
+            <div class="px-6 py-5 border-b border-slate-800 flex items-center space-x-3">
+                <img src="images/spotbook_logo.png" alt="SpotBook Logo" class="h-9 w-auto object-contain">
+                <span class="text-xl font-bold tracking-tight text-white">SpotBook</span>
+            </div>
+
+            <!-- Sidebar Navigation Links -->
+            <nav class="px-4 py-6 space-y-1.5">
+                <a href="shop_dashboard.html" class="flex items-center space-x-3 hover:text-white hover:bg-slate-800/60 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i class="fa-solid fa-chart-line text-lg"></i>
+                    <span class="font-medium text-sm">Dashboard</span>
+                </a>
+                <a href="shop_bookings.html" class="flex items-center space-x-3 hover:text-white hover:bg-slate-800/60 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i class="fa-solid fa-calendar-check text-lg"></i>
+                    <span class="font-medium text-sm">Today's Queue</span>
+                </a>
+                <a href="shop_services.html" class="flex items-center space-x-3 text-white bg-slate-800 px-4 py-3 rounded-xl transition-all duration-200">
+                    <i class="fa-solid fa-scissors text-lg text-violet-400"></i>
+                    <span class="font-medium text-sm">Manage Services</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Sidebar Footer / Logout -->
+        <div class="px-4 py-6 border-t border-slate-800">
+            <a href="backend/logout.php" class="flex items-center space-x-3 hover:text-white hover:bg-rose-950/20 px-4 py-3 rounded-xl transition-all duration-200 text-rose-400 font-medium text-sm">
+                <i class="fa-solid fa-right-from-bracket text-lg"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Right Content Frame -->
+    <main class="flex-grow p-6 md:p-12 overflow-y-auto">
+        <!-- Top Nav Info Bar -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between mb-8 pb-5 border-b border-slate-200/80">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900">Manage Services</h1>
+                <p class="text-sm text-slate-500 font-medium">Add, review, and organize services linked to your shop</p>
+            </div>
+            <div class="mt-4 sm:mt-0 flex items-center space-x-2 text-xs bg-violet-50 text-violet-700 font-semibold px-3 py-1.5 rounded-full border border-violet-100/50">
+                <i class="fa-solid fa-scissors"></i>
+                <span>Merchant Services</span>
+            </div>
+        </header>
+
+        <!-- Dynamic Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+            <!-- Left Side: Add Service Form -->
+            <div class="lg:col-span-2">
+                <div class="bg-white border border-slate-200/80 p-6 rounded-3xl shadow-sm">
+                    <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center"><i class="fa-solid fa-circle-plus text-violet-500 mr-2"></i>Add New Service</h2>
+                    
+                    <form id="addServiceForm" class="space-y-4">
+                        <!-- Service Name -->
+                        <div>
+                            <label for="service_name" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Service Name</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                                    <i class="fa-solid fa-tag"></i>
+                                </span>
+                                <input type="text" id="service_name" name="service_name" required 
+                                    class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-500/10 rounded-2xl text-slate-800 placeholder-slate-400 text-sm transition-all duration-200"
+                                    placeholder="e.g. Premium Haircut">
+                            </div>
+                        </div>
+
+                        <!-- Duration -->
+                        <div>
+                            <label for="duration" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Duration (Minutes)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                                    <i class="fa-solid fa-clock"></i>
+                                </span>
+                                <input type="number" id="duration" name="duration" required min="5" max="480" step="5"
+                                    class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-500/10 rounded-2xl text-slate-800 text-sm transition-all duration-200"
+                                    placeholder="30">
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div>
+                            <label for="description" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Description</label>
+                            <div class="relative">
+                                <span class="absolute top-3.5 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                                    <i class="fa-solid fa-align-left"></i>
+                                </span>
+                                <textarea id="description" name="description" required rows="3"
+                                    class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-violet-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-violet-500/10 rounded-2xl text-slate-800 placeholder-slate-400 text-sm transition-all duration-200"
+                                    placeholder="Provide service details..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" 
+                            class="w-full py-3 px-6 rounded-2xl bg-gradient-to-r from-violet-500 to-indigo-600 hover:from-violet-600 hover:to-indigo-700 text-white font-semibold shadow-lg shadow-indigo-500/25 transition-all duration-300 transform hover:scale-[1.01] flex items-center justify-center space-x-2">
+                            <span>Add Service</span>
+                            <i class="fa-solid fa-circle-check text-sm"></i>
+                        </button>
+                    </form>
+                    
+                    <div id="add-message" class="mt-4 text-center text-sm font-semibold rounded-2xl p-3 hidden transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <!-- Right Side: Services List -->
+            <div class="lg:col-span-3">
+                <div class="bg-white border border-slate-200/80 p-6 rounded-3xl shadow-sm">
+                    <h2 class="text-base font-bold text-slate-900 mb-2 flex items-center"><i class="fa-solid fa-store-slash text-violet-500 mr-2"></i>Your Current Services</h2>
+                    <p class="text-xs text-slate-400 mb-6">These are the services visible to customers on your booking page.</p>
+                    
+                    <div id="services-offered-list" class="space-y-4">
+                        <!-- Loading State -->
+                        <div class="text-center py-6 text-slate-400">
+                            <i class="fa-solid fa-spinner fa-spin text-2xl text-violet-500 mb-2"></i>
+                            <p class="text-sm">Loading services...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const listContainer = document.getElementById('services-offered-list');
+            const addMessageDiv = document.getElementById('add-message');
+
+            function showServiceMessage(text, isSuccess) {
+                addMessageDiv.classList.remove('hidden');
+                addMessageDiv.className = "mt-4 text-center text-sm font-semibold rounded-2xl p-3 " +
+                    (isSuccess ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200');
+                addMessageDiv.textContent = text;
+            }
+
+            // --- Function to attach listeners to Delete buttons ---
+            function attachDeleteListeners() {
+                document.querySelectorAll('.delete-service-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const btn = e.currentTarget;
+                        const serviceId = btn.dataset.serviceId;
+                        if (confirm('Are you sure you want to delete this service? This may affect existing bookings!')) {
+                            fetch('backend/delete_service.php', {
+                                method: 'POST',
+                                body: new URLSearchParams({ service_id: serviceId }),
+                                headers: {
+                                    'Content-Type': 'application/x-www-form-urlencoded',
+                                },
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                showServiceMessage(data.message, data.status === 'success');
+                                if (data.status === 'success') {
+                                    fetchServicesList();
+                                }
+                            })
+                            .catch(error => {
+                                showServiceMessage('Error deleting service.', false);
+                                console.error('Delete service error:', error);
+                            });
+                        }
+                    });
+                });
+            }
+
+            // --- Function to fetch and display services ---
+            function fetchServicesList() {
+                listContainer.innerHTML = `
+                    <div class="text-center py-6 text-slate-400">
+                        <i class="fa-solid fa-spinner fa-spin text-2xl text-violet-500 mb-2"></i>
+                        <p class="text-sm">Loading services...</p>
+                    </div>`;
+
+                fetch('backend/get_shop_services.php')
+                    .then(response => response.json())
+                    .then(data => {
+                        listContainer.innerHTML = '';
+                        if (data.status === 'success' && data.services.length > 0) {
+                            data.services.forEach(service => {
+                                const item = document.createElement('div');
+                                item.className = "bg-white border border-slate-200 p-5 rounded-2xl shadow-sm hover:shadow-md hover:border-violet-200 transition-all duration-300 transform hover:scale-[1.01] flex justify-between items-center mb-3.5";
+
+                                item.innerHTML = `
+                                    <div class="space-y-1.5 flex-grow pr-4">
+                                        <h3 class="font-bold text-slate-800 text-sm leading-tight">${escapeHtml(service.name)}</h3>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-50 text-violet-700 border border-violet-100/50">
+                                                <i class="fa-regular fa-clock mr-1 text-slate-400"></i>${escapeHtml(service.duration)} mins
+                                            </span>
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-50 text-slate-600 border border-slate-200/50">
+                                                <i class="fa-solid fa-tag mr-1 text-slate-400"></i>${escapeHtml(service.category_name)}
+                                            </span>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 italic">${escapeHtml(service.description)}</p>
+                                    </div>
+                                    <div class="flex-shrink-0">
+                                        <button class="px-3 py-1.5 border border-rose-200 hover:border-rose-500 bg-rose-50/20 hover:bg-rose-50 text-rose-600 hover:text-rose-700 font-semibold text-xs rounded-xl transition-all duration-200 flex items-center space-x-1.5 cursor-pointer delete-service-btn" 
+                                                data-service-id="${escapeHtml(service.id)}">
+                                            <i class="fa-regular fa-trash-can"></i>
+                                            <span>Delete</span>
+                                        </button>
+                                    </div>
+                                `;
+                                listContainer.appendChild(item);
+                            });
+
+                            attachDeleteListeners();
+                        } else if (data.status === 'error') {
+                            listContainer.innerHTML = `
+                                <div class="text-center py-8 text-rose-500 space-y-3">
+                                    <i class="fa-solid fa-store text-3xl text-rose-300"></i>
+                                    <p class="text-sm font-medium">${escapeHtml(data.message)}</p>
+                                    <a href="upload_shop.html" class="inline-flex items-center px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold">Register Your Shop</a>
+                                </div>`;
+                        } else {
+                            listContainer.innerHTML = `
+                                <div class="text-center py-8 text-slate-400">
+                                    <i class="fa-solid fa-scissors text-3xl mb-2 text-slate-300"></i>
+                                    <p class="text-xs">No services are currently linked to your shop.</p>
+                                </div>`;
+                        }
+                    })
+                    .catch(error => {
+                        listContainer.innerHTML = '<p class="text-center text-rose-500 text-sm font-semibold">Error loading services.</p>';
+                        console.error('Error fetching services:', error);
+                    });
+            }
+
+            // --- Form Submission Logic ---
+            document.getElementById('addServiceForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+
+                addMessageDiv.classList.remove('hidden');
+                addMessageDiv.className = "mt-4 text-center text-sm font-semibold rounded-2xl p-3 bg-slate-100 text-slate-600 border border-slate-200";
+                addMessageDiv.textContent = "Processing service entry...";
+
+                fetch('backend/add_service.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showServiceMessage(data.message, data.status === 'success');
+                    if (data.status === 'success') {
+                        e.target.reset();
+                        fetchServicesList();
+                    }
+                })
+                .catch(error => {
+                    showServiceMessage('Error processing request.', false);
+                    console.error('Add service request failed:', error);
+                });
+            });
+
+            // Initial call after verifying session
+            checkLoginStatus().then(data => {
+                if (data.isLoggedIn && data.userRole === 'shopkeeper') {
+                    fetchServicesList();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
